@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIVEK.AI | Study & Savings Command Center</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #070b14; color: #f8fafc; padding: 20px; }
+        .container { max-width: 850px; margin: 0 auto; }
+        header { text-align: center; padding: 20px; border-bottom: 1px solid #1e293b; margin-bottom: 25px; }
+        header h1 { color: #38bdf8; font-size: 1.8rem; letter-spacing: 1px; }
+        header p { color: #94a3b8; font-size: 0.9rem; margin-top: 5px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 25px; }
+        .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+        .card h2 { font-size: 1.1rem; color: #38bdf8; margin-bottom: 12px; }
+        .big-num { font-size: 2rem; font-weight: 800; color: #10b981; margin: 8px 0; }
+        .progress-bg { width: 100%; height: 12px; background: #1e293b; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); width: 0%; transition: 0.4s; }
+        input, select { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #334155; background: #090d16; color: #fff; }
+        button { width: 100%; padding: 11px; margin-top: 10px; border: none; border-radius: 8px; background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; font-weight: 700; cursor: pointer; }
+        button:hover { opacity: 0.92; }
+        ul { list-style: none; margin-top: 12px; }
+        li { background: #1e293b; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+        .del-btn { background: #ef4444; width: auto; padding: 4px 10px; margin: 0; font-size: 0.78rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>⚡ VIVEK.AI COMMAND CENTER</h1>
+        <p>Mission 2027: ₹25,000 Savings + NIOS 10th + AI Developer</p>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <h2>💰 Savings Goal Tracker</h2>
+            <p style="color:#94a3b8; font-size:0.85rem;">Target: ₹25,000 by March 2027</p>
+            <div class="big-num" id="savedDisplay">₹0</div>
+            <div class="progress-bg"><div class="progress-fill" id="savingsBar"></div></div>
+            <input type="number" id="addMoneyInput" placeholder="Enter amount saved (₹)">
+            <button onclick="addSavings()">+ ADD TO SAVINGS</button>
+        </div>
+
+        <div class="card">
+            <h2>📚 Daily Study & AI Streak</h2>
+            <p style="color:#94a3b8; font-size:0.85rem;">Completed Days (Web + AI + NIOS)</p>
+            <div class="big-num" style="color:#f59e0b;" id="streakDisplay">21 Days</div>
+            <button style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="incrementStreak()">🔥 COMPLETE TODAY'S GOAL</button>
+            <button style="background:#334155; font-size:0.8rem;" onclick="resetAll()">Reset Demo Data</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>✅ Today's Mission Checklist (NIOS & Coding)</h2>
+        <div style="display:flex; gap:10px;">
+            <input type="text" id="taskInput" placeholder="e.g., Data Entry Lesson 1 Questions...">
+            <button style="width:150px;" onclick="addTask()">ADD TASK</button>
+        </div>
+        <ul id="taskList"></ul>
+    </div>
+</div>
+
+<script>
+    let savedAmount = Number(localStorage.getItem("vivek_saved")) || 0;
+    let streakDays = Number(localStorage.getItem("vivek_streak")) || 21;
+    let tasks = JSON.parse(localStorage.getItem("vivek_tasks")) || [
+        "NIOS Data Entry (229) - Lesson 1 Revision",
+        "Python & Agentic AI Practice (30 Mins)"
+    ];
+
+    function updateUI() {
+        document.getElementById("savedDisplay").innerText = "₹" + savedAmount.toLocaleString("en-IN");
+        let percent = Math.min((savedAmount / 25000) * 100, 100);
+        document.getElementById("savingsBar").style.width = percent + "%";
+        document.getElementById("streakDisplay").innerText = streakDays + " Days";
+
+        const list = document.getElementById("taskList");
+        list.innerHTML = "";
+        tasks.forEach((t, idx) => {
+            list.innerHTML += `<li><span>📌 ${t}</span><button class="del-btn" onclick="removeTask(${idx})">Done ✓</button></li>`;
+        });
+    }
+
+    function addSavings() {
+        const val = Number(document.getElementById("addMoneyInput").value);
+        if (val > 0) {
+            savedAmount += val;
+            localStorage.setItem("vivek_saved", savedAmount);
+            document.getElementById("addMoneyInput").value = "";
+            updateUI();
+        }
+    }
+
+    function incrementStreak() {
+        streakDays += 1;
+        localStorage.setItem("vivek_streak", streakDays);
+        updateUI();
+    }
+
+    function addTask() {
+        const txt = document.getElementById("taskInput").value.trim();
+        if (txt) {
+            tasks.push(txt);
+            localStorage.setItem("vivek_tasks", JSON.stringify(tasks));
+            document.getElementById("taskInput").value = "";
+            updateUI();
+        }
+    }
+
+    function removeTask(index) {
+        tasks.splice(index, 1);
+        localStorage.setItem("vivek_tasks", JSON.stringify(tasks));
+        updateUI();
+    }
+
+    function resetAll() {
+        localStorage.clear();
+        savedAmount = 0; streakDays = 21; tasks = [];
+        updateUI();
+    }
+
+    updateUI();
+</script>
+</body>
+</html>
